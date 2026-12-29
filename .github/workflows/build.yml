@@ -26,13 +26,31 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Unzip project if needed
+        run: |
+          if [ -f "SaturdayAI-V3.zip" ]; then
+            unzip -o SaturdayAI-V3.zip
+          fi
+          ls -la
+
       - name: Build Debug APK
-        run: gradle assembleDebug
+        run: |
+          if [ -f "settings.gradle.kts" ]; then
+            gradle assembleDebug
+          elif [ -f "SaturdayAI-V3/settings.gradle.kts" ]; then
+            cd SaturdayAI-V3 && gradle assembleDebug
+          else
+            echo "ERROR: settings.gradle.kts nahi mili!"
+            find . -maxdepth 3
+            exit 1
+          fi
 
       - name: Create Release and Upload APK
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.${{ github.run_number }}
           name: Saturday AI Build #${{ github.run_number }}
-          files: app/build/outputs/apk/debug/app-debug.apk
+          files: |
+            app/build/outputs/apk/debug/app-debug.apk
+            SaturdayAI-V3/app/build/outputs/apk/debug/app-debug.apk
           make_latest: true
